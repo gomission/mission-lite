@@ -28,7 +28,15 @@ export function compareVersions(left, right) {
 
 export function validateReleaseFeed(feed) {
   if (!feed || feed.schema !== "mission-lite-release/v1") throw new Error("Unsupported release feed");
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(String(feed.version || ""))) throw new Error("Invalid release version");
-  if (!/^https:\/\//.test(String(feed.release_url || ""))) throw new Error("Invalid release URL");
+  const version = feed.version;
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-beta\.\d+)?$/.test(version)) {
+    throw new Error("Invalid release version");
+  }
+  const expected = "https://github.com/gomission/mission-lite/releases/tag/v" + version;
+  if (feed.release_url !== expected) throw new Error("Invalid Mission Lite release URL");
+  const channel = version.includes("-beta.") ? "beta" : "stable";
+  if (feed.channel !== channel || (feed.status !== undefined && feed.status !== "published")) {
+    throw new Error("Invalid release channel or status");
+  }
   return feed;
 }

@@ -180,10 +180,10 @@ export function createFeedbackCollector({
   sessionId = crypto.randomUUID(),
 } = {}) {
   const root = path.join(path.resolve(workspaceRoot || process.cwd()), "mission-lite-data");
-  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
-  const queuePath = path.join(root, FEEDBACK_QUEUE_FILE);
-  const workspaceId = ensureWorkspaceId(root);
   const sendEnabled = parseBoolean(enabled, false) && Boolean(endpoint);
+  if (sendEnabled) fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  const queuePath = path.join(root, FEEDBACK_QUEUE_FILE);
+  const workspaceId = sendEnabled ? ensureWorkspaceId(root) : null;
 
   let flushTimer;
   let flushing = false;

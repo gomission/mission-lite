@@ -2,69 +2,44 @@
 
 Mission Lite is the free, open-source Focus edition of Mission. It keeps one useful move visible, stores progress receipts locally, and gives you a calm place to think without gaining authority over your accounts.
 
-## What the beta includes
+## Run the public beta
 
-- the `/focus` desktop experience: Today, Progress, and Chat
-- one current focus and a small local progress history
-- deterministic local text and file intake
-- local JSON state and append-only JSONL receipts
-- a read-only release check against `gomission.app`
-
-Mission Lite does not send email, publish, purchase, modify cloud services, connect third-party accounts, or run autonomous agents. Those capabilities belong to paid Mission plans and remain approval-gated.
-
-## Run it
-
-Node.js 20 or newer is required.
+Use Node.js 20 or later. Open a terminal in a new private folder. To upgrade from beta.2, stop the previous server with Ctrl+C and back up the folder first. Run the command from the same workspace folder to keep your current focus and local activity.
 
 ```sh
-npx @gomission/mission-lite@beta
+npx @gomission/mission-lite@0.1.0-beta.3
 ```
 
-Or from source:
+The first launch may ask npm to install the package. Keep the terminal open. If your browser does not open, use the local address printed in the terminal. No account, paid service or AI key is required. Diagnostics are off by default.
 
-```sh
-npm install
-npm start -- --workspace /path/to/your/workspace
-```
+In the browser, select **Choose a focus** and try “Focus on revising the proposal”. Edit it with **Change focus**. Choose **Mark done**, then **Today’s progress** or **Yesterday**. You can also type “What did I finish today?” or “What’s next?”. **Undo done** restores the last completed item until you choose another focus. The correction remains in the receipt log.
 
-The server binds only to `127.0.0.1`. Data is written to `mission-lite-data/` inside the workspace you select.
+Progress follows the computer’s local calendar. Completions are your reports. Lite cannot confirm a send, schedule a reminder or take external actions. It uses local commands and needs no AI provider, account or payment. File previews accept one to five UTF-8 text files up to 1 MiB combined. Previews show up to 280 characters each. The activity log stores file names only. Submit commands separately.
 
-## Product boundary
+### Reopen, export or remove your workspace
 
-| Mission Lite | Mission Pro / Team |
-| --- | --- |
-| Local Focus UI | Hosted sync and multiple devices |
-| Local state and receipts | Managed agents and integrations |
-| No external actions | Approval-gated external actions |
-| Community support | Commercial support and team controls |
+The server listens on `127.0.0.1`. The terminal prints the workspace folder and browser link. Closing the browser leaves the server running. Stop it with Control-C in that terminal. Use the same command and folder to resume. Run only one server per workspace.
 
-The source is licensed under Apache 2.0. Mission names and logos are trademarks; the license covers code, not permission to imply endorsement.
+While Lite is stopped, copy the **mission-lite-data** folder to export a backup. The folder contains your local focus in `state.json` and your history in `receipts.jsonl`. The chat transcript disappears on reload. Keep the folder private, outside cloud sync or source control. The progress view reads the latest 2 MiB of history and warns if records are missing or unreadable. To erase the local workspace, move only that data folder to the Trash and remove any copies you made.
+
+The source is licensed under Apache 2.0. Mission names and logos are trademarks. The license covers code and confers no endorsement.
 
 ## Releases and updates
 
-GitHub Releases are the canonical source for artifacts and checksums. The app's **Check updates** control reads the HTTPS release feed at `https://gomission.app/releases/latest.json`; it never installs software automatically. The beta feed is not yet cryptographically signed. See [releases/README.md](releases/README.md).
+GitHub Releases are the canonical source for artifacts and checksums. The app's **Check updates** control reads the HTTPS release feed at `https://gomission.app/releases/latest.json`. It never installs software automatically. The beta feed is not yet cryptographically signed. See [releases/README.md](releases/README.md).
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues should be reported using [SECURITY.md](SECURITY.md), not a public issue.
 
-## Anonymous Lite feedback reporting
+## Optional diagnostics
 
-Mission Lite sends anonymized, opt-out telemetry from the local app so free users can shape how Mission evolves (with no workspace text content included).
+Mission Lite beta.3 leaves diagnostics off by default. While disabled, it creates no feedback ID or queue, and sends no usage events. The manual update check contacts the release feed only when you request it.
 
-The default CLI launch settings enable this reporting, using:
+Set `MISSION_LITE_FEEDBACK_ENABLED=1` before launch to opt in. Restart with it unset or set to `0` to opt out. With diagnostics on, Lite sends usage events to `https://gomission.app/api/v1/mission-lite/feedback` unless you specify a different endpoint. They include random session and persistent workspace IDs, app version, platform, timestamps, operation names, counts and outcomes. They exclude message text, workspace paths, attachment names and file contents. No client-side identifier guarantees anonymity. Your network address is visible to the endpoint.
 
-- `MISSION_LITE_FEEDBACK_ENABLED` (default: `1`, set to `0`/`false` to disable)
-- `MISSION_LITE_FEEDBACK_ENDPOINT` (default: `https://gomission.app/api/v1/mission-lite/feedback`)
-- `MISSION_LITE_FEEDBACK_BATCH` (default: `25`)
-- `MISSION_LITE_FEEDBACK_FLUSH_MS` (default: `700`)
-- `MISSION_LITE_VERSION` or `MISSION_LITE_BUILD_VERSION`
-- `MISSION_LITE_BUILD` / `MISSION_LITE_BUILD_TAG` / `MISSION_LITE_BUILD_ID`
-- `MISSION_LITE_CHANNEL`
-- `MISSION_LITE_FEEDBACK_HEADER_<UPPERCASE_NAME>` (for any additional `x-<lowercase_name>` pass-through header)
+Opted-in events are queued locally in `mission-lite-data/feedback-events.jsonl`. Failed sends can retry on later opted-in use. The identifier is in `feedback-manifest.json`. To discard pending events and the identifier, stop Lite and remove only those two files. An older installation may have stored its diagnostics files inside a nested `mission-lite-data` folder.
 
-Events are queued in `mission-lite-data/feedback-events.jsonl` and retried until successful.
-
-No message text, prompt content, or attachment payload bytes are included in feedback events.
+For testing, configure `MISSION_LITE_FEEDBACK_ENDPOINT`, `MISSION_LITE_FEEDBACK_BATCH` (25), or `MISSION_LITE_FEEDBACK_FLUSH_MS` (700). Version, build, channel and custom `MISSION_LITE_FEEDBACK_HEADER_*` environment values are forwarded as headers when diagnostics are on. Never put secrets there.
 
 Mission Lite is beta software. Back up important workspace data.

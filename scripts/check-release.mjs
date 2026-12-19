@@ -11,8 +11,13 @@ if (pkg.version !== feed.version) {
   console.error(`Release drift: package ${pkg.version}, feed ${feed.version}`);
   process.exit(1);
 }
-if (!feed.release_url.endsWith(`/v${pkg.version}`)) {
-  console.error("Release URL does not match the package version");
-  process.exit(1);
+const notes = "https://github.com/gomission/mission-lite/blob/v" + pkg.version + "/CHANGELOG.md";
+const lock = JSON.parse(fs.readFileSync(path.join(root, "package-lock.json"), "utf8"));
+const read = name => fs.readFileSync(path.join(root, name), "utf8");
+if (feed.notes_url !== notes || !Number.isFinite(Date.parse(feed.published_at)) ||
+    lock.version !== pkg.version || lock.packages[""].version !== pkg.version ||
+    !read("CHANGELOG.md").includes("## " + pkg.version + " — " + feed.published_at.slice(0, 10)) ||
+    !read("README.md").includes("npx " + pkg.name + "@" + pkg.version)) {
+  throw new Error("Check the changelog, install command, lockfile, feed date and release notes.");
 }
 console.log(`Mission Lite release metadata is aligned at ${pkg.version}.`);

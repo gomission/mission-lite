@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Mission — Focus</title>
+  <title>Mission Lite — Focus</title>
+  <link rel="icon" href="data:,">
   <style>
     :root{
       --bg:#f5f5f7;--paper:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#d8d8dc;--soft:#ececef;
@@ -44,6 +45,14 @@
     .loading-line{height:1em;width:62%;border-radius:99px;background:var(--soft);animation:breathe 1.2s ease-in-out infinite alternate}@keyframes breathe{to{opacity:.45}}
     @media(max-width:720px){.topbar-inner{gap:12px}nav{gap:16px;overflow:auto}.more-link{display:none}main{padding-top:48px}.welcome{margin-bottom:34px}.next-up{min-height:360px;border-radius:22px}.authority{width:100%;margin-left:0}.progress-layout{grid-template-columns:1fr;gap:28px}.chat-head{display:block}.chat-head p{margin-top:10px}.overview,.chat-section{padding-top:70px}}
     @media(max-width:480px){nav a[href="/mission"]{display:none}.welcome h1{font-size:42px}.action-copy h2{font-size:31px}.next-up{padding:26px 22px}.chat-card{padding:18px 14px}}
+    .action-copy,.progress-row,.bubble,.message-file{min-width:0;overflow-wrap:anywhere}
+    .secondary-link{background:none;border:0}.secondary-link[hidden]{display:none}
+    .next-up{min-height:290px}.primary:disabled{opacity:.65}
+    .suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+    .suggestions button{border:1px solid var(--line);border-radius:18px;background:transparent;color:var(--blue);font-size:14px;padding:7px 13px}
+    .suggestions button:hover{background:var(--soft)}
+    .composer-note{font-size:12px}.error{color:var(--red)}
+    section,[id="progress"]{scroll-margin-top:74px}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -66,7 +75,7 @@
     <section class="welcome" id="today">
       <p class="kicker" id="workspace-name">Your Mission</p>
       <h1 id="greeting">Good morning.</h1>
-      <p>Here’s what matters, what Mission is handling, and the one place you may want to step in.</p>
+      <p>Choose one commitment. Come back to it later and see what you finished.</p>
     </section>
 
     <section class="next-up" id="focus-action" aria-labelledby="action-title">
@@ -74,24 +83,25 @@
         <p class="section-label"><span class="pulse" aria-hidden="true"></span>What matters now</p>
         <div class="action-copy">
           <h2 id="action-title"><span class="loading-line" aria-label="Loading today’s priority"></span></h2>
-          <p id="action-context">Looking for the most useful real move in this workspace.</p>
+          <p id="action-context">Loading your saved focus…</p>
           <div class="action-meta" id="action-next"></div>
         </div>
       </div>
       <div class="action-footer">
-        <button class="primary" id="work-on-this" type="button">Work on this</button>
-        <a class="secondary-link" href="https://gomission.io/pro">Explore Mission Pro&nbsp;›</a>
-        <span class="authority">Nothing leaves Mission without your approval.</span>
+        <button class="primary" id="work-on-this" type="button" hidden>Choose a focus</button>
+        <button class="secondary-link" id="change-focus" type="button" hidden>Change focus</button>
+        <button class="secondary-link" id="undo-done" type="button" hidden>Undo done</button>
+        <span class="authority">Mission Lite · Local workspace</span>
       </div>
     </section>
 
     <section class="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Mission is on it.</h2>
-      <p class="overview-lead" id="overview-copy">It is organizing the work and will only bring you something when your attention is genuinely useful.</p>
+      <h2 id="overview-title">Your progress.</h2>
+      <p class="overview-lead" id="overview-copy">Reading local activity…</p>
       <div class="progress-layout" id="progress">
         <div class="progress-intro">
           <h3>Latest progress</h3>
-          <p>Receipts, not promises. Only saved workspace evidence appears here.</p>
+          <p>Your last five records. You report completions. Lite can’t verify external results.</p>
         </div>
         <div class="progress-list" id="progress-list" aria-live="polite"><p class="empty-progress">Looking for recent proof…</p></div>
       </div>
@@ -100,30 +110,35 @@
     <section class="chat-section" id="chat" aria-labelledby="chat-title">
       <div class="chat-head">
         <h2 id="chat-title">Ask Mission.</h2>
-        <p>Talk through a decision, ask what changed, or add a file. Chat supports the work—it is not the whole product.</p>
+        <p>Use short commands to set a focus or check your history. Lite runs locally without an AI model.</p>
       </div>
       <div class="chat-card">
         <section class="messages" id="chat-messages" aria-live="polite" aria-label="Conversation with Mission">
           <article class="message assistant">
             <div class="avatar" aria-hidden="true">M</div>
-            <div class="bubble assistant-copy"><p>I’m here when you want to think something through.</p></div>
+            <div class="bubble assistant-copy"><p>Try “Focus on the revised proposal”. When you finish, type “Done”.</p></div>
           </article>
         </section>
+        <div class="suggestions">
+          <button type="button" data-command="What’s next?">What’s next?</button>
+          <button type="button" data-command="How was today’s progress?">Today’s progress</button>
+          <button type="button" data-command="What did I finish yesterday?">Yesterday</button>
+        </div>
         <div class="file-list" id="file-list" aria-live="polite"></div>
         <form class="composer" id="chat-form">
-          <input id="file-input" type="file" multiple hidden accept="image/*,.pdf,.doc,.docx,.txt,.md,.csv,.json,.html,.css,.js,.mjs,.ts,.tsx,.py,.rb,.go,.rs,.java,.xml,.yaml,.yml">
+          <input id="file-input" type="file" multiple hidden accept="text/*,.txt,.md,.csv,.json,.html,.css,.js,.mjs,.ts,.tsx,.py,.rb,.go,.rs,.java,.xml,.yaml,.yml">
           <button class="attach" type="button" id="attach" aria-label="Attach files" title="Attach files">＋</button>
           <textarea id="chat-input" rows="1" maxlength="1000" aria-label="Message Mission" placeholder="Ask Mission or drop files here…"></textarea>
           <button class="cancel" type="button" id="cancel-request" hidden>Cancel</button>
           <button class="send" type="submit" id="send" aria-label="Send to Mission">↑</button>
         </form>
-        <div class="composer-note">Files stay in this workspace · Mission Lite cannot perform external actions</div>
+        <div class="composer-note">Up to 5 UTF-8 text files, 1 MiB total. Only file names are saved.<br>Mission Lite cannot perform external actions · <span id="feedback-status"></span></div>
       </div>
     </section>
   </main>
 </div>
 
-<div class="drop-overlay" id="drop-overlay"><div><strong>Drop files into Mission</strong><span>They will be read as context, not treated as authority.</span></div></div>
+<div class="drop-overlay" id="drop-overlay"><div><strong>Drop files into Mission</strong><span>Preview up to 5 text files, 1 MiB total.</span></div></div>
 
 <script>
 (() => {
@@ -131,7 +146,11 @@
   const apiHeaders={'content-type':'application/json','x-mission-lite-token':window.MISSION_API_TOKEN||''};
   const messages=$('chat-messages'),form=$('chat-form'),input=$('chat-input'),fileInput=$('file-input'),fileList=$('file-list');
   const attach=$('attach'),send=$('send'),cancel=$('cancel-request'),overlay=$('drop-overlay'),actionButton=$('work-on-this');
-  const MAX_FILE_BYTES=15*1024*1024;
+  const changeFocus=$('change-focus'),undo=$('undo-done'),limits=window.LITE_FILE_LIMITS;
+  const suggestions=[...document.querySelectorAll('[data-command]')];
+  $('feedback-status').textContent=window.LITE_FEEDBACK?'Diagnostics on':'Diagnostics off';
+  let undoId=null,overviewRequest=0,draftContext=null;
+  const currentContext=()=>({focus_id:currentAction?.id??null,undo_completion_id:undoId});
   let pendingFiles=[],activeController=null,dragDepth=0,currentAction=null;
   function formatBytes(bytes){if(bytes>=1024*1024)return(bytes/1024/1024).toFixed(bytes>=10*1024*1024?0:1)+'MB';if(bytes>=1024)return Math.round(bytes/1024)+'KB';return bytes+'B'}
   function make(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node}
@@ -140,24 +159,118 @@
   function setAssistantMessage(article,text,isError=false){const p=article.querySelector('p');p.className=isError?'error':'';p.textContent=text;article.classList.remove('loading');scrollToLatest()}
   function renderOverview(out){
     $('workspace-name').textContent=out.workspace||'Your Mission';$('overview-copy').textContent=out.overview||'Mission is keeping the work organized.';currentAction=out.action||null;
-    if(currentAction){$('action-title').textContent=currentAction.title;$('action-context').textContent=currentAction.context||currentAction.next||'';$('action-next').textContent=currentAction.next?'Next: '+currentAction.next:'';actionButton.hidden=false}
-    else{$('action-title').textContent='You’re caught up.';$('action-context').textContent='Mission does not see a saved priority that needs your attention right now.';$('action-next').textContent='';actionButton.hidden=true}
-    const list=$('progress-list');list.replaceChildren();const rows=Array.isArray(out.progress)?out.progress:[];
-    if(!rows.length){list.append(make('p','empty-progress','No receipt-backed progress has been saved yet.'))}
-    rows.forEach(row=>{const article=make('article','progress-row');article.append(make('h4','',row.title||'Progress captured'),make('p','',row.summary||''));if(row.date)article.append(make('span','progress-date',row.date));list.append(article)})
+    undoId=out.undo_completion_id||null;
+    undo.hidden=!undoId;
+    changeFocus.hidden=!currentAction;
+    actionButton.hidden=false;
+    actionButton.textContent=currentAction?'Mark done':'Choose a focus';
+    $('action-title').textContent=currentAction?.title||'What will you work on?';
+    $('action-context').textContent=currentAction?'Saved on this device. Mark it done when you finish.':'Start with a promise you want to keep, like revising a proposal.';
+    $('action-next').textContent='';
+    const list=$('progress-list');
+    list.replaceChildren();
+    if(out.history_warning)list.append(make('p','error',out.history_warning));
+    if(!out.progress.length&&!out.history_warning)list.append(make('p','empty-progress','No activity recorded yet.'));
+    const labels={completed:'Marked done',reopened:'Reopened',context_added:'File preview',documented:'Note'};
+    out.progress.forEach(row=>{
+      const article=make('article','progress-row');
+      const date=new Date(row.date).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+      article.append(make('h4','',row.title),make('p','',row.summary||''),make('span','progress-date',(labels[row.type]||'Activity')+' · '+date));
+      list.append(article);
+    });
   }
-  async function loadOverview(){try{const response=await fetch('/api/focus-overview');const out=await response.json();if(!response.ok||out.ok===false)throw new Error(out.error||'Overview unavailable');renderOverview(out)}catch{$('action-title').textContent='Everything is calm.';$('action-context').textContent='Mission could not load the workspace overview. Chat is still available below.';$('action-next').textContent='';actionButton.hidden=true;$('overview-copy').textContent='The overview is temporarily unavailable.';$('progress-list').replaceChildren(make('p','empty-progress','Progress will appear when the workspace overview is available.'))}}
+  async function loadOverview(){
+    const request=++overviewRequest;
+    try{
+      const response=await fetch('/api/focus-overview');
+      const out=await response.json();
+      if(!response.ok||out.ok===false)throw new Error(out.error);
+      if(request===overviewRequest)renderOverview(out);
+    }catch{
+      if(request!==overviewRequest)return;
+      currentAction=null;undoId=null;
+      actionButton.hidden=changeFocus.hidden=undo.hidden=true;
+      $('action-title').textContent='Workspace unavailable';
+      $('action-context').textContent='Check that the local server is running and the workspace folder is readable.';
+      $('overview-copy').textContent='Refresh to try again.';
+      $('progress-list').replaceChildren(make('p','empty-progress','Couldn’t read your progress.'));
+    }
+  }
   function setGreeting(){const hour=new Date().getHours();$('greeting').textContent=hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.'}
   function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
   function renderFiles(){fileList.replaceChildren();pendingFiles.forEach((file,index)=>{const chip=make('div','file-chip');chip.append(make('span','',file.name),make('small','',formatBytes(file.size)));const remove=make('button','','×');remove.type='button';remove.setAttribute('aria-label','Remove '+file.name);remove.addEventListener('click',()=>{pendingFiles.splice(index,1);fileInput.value='';renderFiles()});chip.append(remove);fileList.append(chip)})}
-  function addFiles(files){const incoming=Array.from(files||[]).filter(Boolean);const tooLarge=incoming.find(file=>file.size>MAX_FILE_BYTES);if(tooLarge){appendMessage('assistant',tooLarge.name+' is larger than 15MB. Choose a smaller file.');return}pendingFiles=[...pendingFiles,...incoming].slice(0,8);renderFiles();$('chat').scrollIntoView({behavior:'smooth',block:'start'});input.focus()}
+  function addFiles(files){
+    if(activeController)return;
+    const next=[...pendingFiles,...Array.from(files||[])];
+    fileInput.value='';
+    $('chat').scrollIntoView({block:'start'});
+    if(next.length>limits.count||next.reduce((sum,file)=>sum+file.size,0)>limits.bytes){
+      appendMessage('assistant','Choose up to 5 text files, 1 MiB total. This selection was skipped.');
+      return;
+    }
+    pendingFiles=next;renderFiles();input.focus();
+  }
   function filePayload(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name||'attachment',mime:file.type||'application/octet-stream',size:file.size||0,data:String(reader.result||'')});reader.onerror=()=>reject(reader.error||new Error('Could not read '+file.name));reader.readAsDataURL(file)})}
-  function attachmentAnswer(out){const results=Array.isArray(out.results)?out.results:[];const lines=[];results.forEach(row=>{const analysis=row.analysis||{};if(analysis.summary)lines.push(analysis.summary);const outcomes=Array.isArray(analysis.outcome_candidates)?analysis.outcome_candidates:[];if(outcomes[0])lines.push(outcomes[0].proposed_action||outcomes[0].why||outcomes[0].title||'')});if(out.failed)lines.push(out.failed+' attachment'+(out.failed===1?'':'s')+' could not be read.');return lines.filter(Boolean).join('\n\n')||'I read the attachment and added it to Mission context.'}
-  function responseAnswer(out){const reply=Array.isArray(out.reply)?out.reply.filter(Boolean).join('\n\n'):String(out.reply||out.message||'').trim();return reply||'Mission updated the workspace.'}
-  function setBusy(busy){send.disabled=busy;attach.disabled=busy;cancel.hidden=!busy;input.disabled=busy}
-  async function submitChat(event){event.preventDefault();const text=input.value.trim();const files=[...pendingFiles];if(!text&&!files.length)return;appendMessage('user',text||'Review these files.',files);input.value='';resizeInput();pendingFiles=[];fileInput.value='';renderFiles();const waiting=appendMessage('assistant',files.length?'Reading the files and using them as context':'Thinking with your Mission context');waiting.classList.add('loading');activeController=new AbortController();setBusy(true);try{let response;if(files.length){const payloads=await Promise.all(files.map(filePayload));response=await fetch('/api/attachment-intake',{method:'POST',headers:apiHeaders,body:JSON.stringify({prompt:text||'Read these files and answer with the most useful next move.',source:'focus-chat',files:payloads}),signal:activeController.signal})}else{response=await fetch('/api/command-capture',{method:'POST',headers:apiHeaders,body:JSON.stringify({text}),signal:activeController.signal})}const out=await response.json().catch(()=>({}));if(!response.ok||out.ok===false)throw new Error(out.error||out.stderr||'Mission could not answer.');setAssistantMessage(waiting,files.length?attachmentAnswer(out):responseAnswer(out))}catch(error){setAssistantMessage(waiting,error.name==='AbortError'?'Request cancelled.':(/failed to fetch|networkerror/i.test(error.message)?'Mission Web is offline. Open this page through the local Mission server and try again.':error.message),true)}finally{activeController=null;setBusy(false);input.focus()}}
-  actionButton.addEventListener('click',()=>{if(!currentAction)return;input.value=currentAction.prompt||('Help me work through '+currentAction.title);resizeInput();$('chat').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>input.focus(),250)});
-  form.addEventListener('submit',submitChat);input.addEventListener('input',resizeInput);input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});attach.addEventListener('click',()=>fileInput.click());fileInput.addEventListener('change',()=>addFiles(fileInput.files));cancel.addEventListener('click',()=>activeController?.abort());
+  function setBusy(busy){
+    for(const control of [send,attach,input,actionButton,changeFocus,undo,...suggestions])control.disabled=busy;
+    cancel.hidden=!busy;
+  }
+  async function submitChat(event,command){
+    event?.preventDefault();
+    if(activeController)return;
+    const files=command?[]:[...pendingFiles];
+    const text=command||input.value.trim();
+    if(!text&&!files.length)return;
+    if(files.length&&text){
+      appendMessage('assistant','Preview files and send commands separately. Remove the files or clear your message first.');
+      return;
+    }
+    appendMessage('user',text||'Preview these files.',files);
+    // A visibility refresh can change the selected task while a draft is open.
+    const expected=command ? currentContext() : draftContext ?? currentContext();
+    if(!command){input.value='';draftContext=null;resizeInput();pendingFiles=[];renderFiles()}
+    const waiting=appendMessage('assistant',files.length?'Reading text…':'Checking your workspace…');
+    activeController=new AbortController();setBusy(true);
+    try{
+      const payload=files.length
+        ?{files:await Promise.all(files.map(filePayload))}
+        :{text,...expected};
+      const response=await fetch(files.length?'/api/attachment-intake':'/api/command-capture',{
+        method:'POST',headers:apiHeaders,body:JSON.stringify(payload),signal:activeController.signal
+      });
+      const out=await response.json();
+      if(!response.ok||out.ok===false)throw new Error(out.error||'Couldn’t read your workspace.');
+      const answer=files.length
+        ?out.results.map(row=>row.original_name+'\n'+row.analysis.summary).join('\n\n')+'\n\nOnly file names were saved.'
+        :out.reply.join('\n\n');
+      setAssistantMessage(waiting,answer);
+    }catch(error){
+      const message=error.name==='AbortError'?'Stopped waiting. Check the latest activity before trying again.':error.message;
+      setAssistantMessage(waiting,message,true);
+    }finally{
+      await loadOverview();
+      activeController=null;setBusy(false);
+      if(!command)input.focus({preventScroll:true});
+    }
+  }
+  function editFocus(){
+    if(!input.value.trim()){
+      draftContext=currentContext();
+      input.value='Focus on '+(currentAction?.title||'');
+    }
+    resizeInput();$('chat').scrollIntoView({block:'start'});input.focus({preventScroll:true});
+  }
+  actionButton.addEventListener('click',()=>currentAction?submitChat(null,'Done'):editFocus());
+  changeFocus.addEventListener('click',editFocus);
+  undo.addEventListener('click',()=>submitChat(null,'Undo done'));
+  suggestions.forEach(button=>button.addEventListener('click',()=>submitChat(null,button.dataset.command)));
+  window.addEventListener('pageshow',event=>{if(event.persisted)loadOverview()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!activeController){setGreeting();loadOverview()}});
+  form.addEventListener('submit',submitChat);input.addEventListener('input',()=>{
+    draftContext=input.value.trim() ? draftContext ?? currentContext() : null;
+    resizeInput();
+  });
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();form.requestSubmit()}});attach.addEventListener('click',()=>fileInput.click());fileInput.addEventListener('change',()=>addFiles(fileInput.files));cancel.addEventListener('click',()=>activeController?.abort());
   window.addEventListener('dragenter',event=>{if(!Array.from(event.dataTransfer?.types||[]).includes('Files'))return;event.preventDefault();dragDepth++;overlay.classList.add('open');form.classList.add('dragging')});window.addEventListener('dragover',event=>{if(Array.from(event.dataTransfer?.types||[]).includes('Files'))event.preventDefault()});window.addEventListener('dragleave',()=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth){overlay.classList.remove('open');form.classList.remove('dragging')}});window.addEventListener('drop',event=>{if(!event.dataTransfer?.files?.length)return;event.preventDefault();dragDepth=0;overlay.classList.remove('open');form.classList.remove('dragging');addFiles(event.dataTransfer.files)});input.addEventListener('paste',event=>{const files=Array.from(event.clipboardData?.files||[]);if(files.length)addFiles(files)});
   setGreeting();loadOverview();
   const updateButton=$('check-update');

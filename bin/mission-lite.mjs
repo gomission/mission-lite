@@ -3,15 +3,7 @@
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { startMissionLite } from "../src/server.mjs";
-
-function parseBoolean(raw, fallback = false) {
-  if (typeof raw === "boolean") return raw;
-  if (raw == null) return fallback;
-  const normalized = String(raw).trim().toLowerCase();
-  if (["1", "true", "yes", "on", "enabled", "enable"].includes(normalized)) return true;
-  if (["0", "false", "no", "off", "disabled", "disable"].includes(normalized)) return false;
-  return fallback;
-}
+import { parseFeedbackEnabled } from "../src/feedback.mjs";
 
 const args = process.argv.slice(2);
 const value = (name, fallback = "") => {
@@ -28,13 +20,13 @@ Usage:
   mission-lite [--workspace <folder>] [--port <port>] [--no-open]
 
 Mission Lite binds to 127.0.0.1, stores its state inside the selected workspace,
-and never performs external actions.`);
+and never performs external actions. Optional diagnostics are off by default.`);
   process.exit(0);
 }
 
 const workspace = path.resolve(value("--workspace", process.cwd()));
 const port = Number(value("--port", process.env.MISSION_LITE_PORT || "8798"));
-const feedbackEnabled = parseBoolean(process.env.MISSION_LITE_FEEDBACK_ENABLED, true);
+const feedbackEnabled = parseFeedbackEnabled();
 const feedbackEndpoint = process.env.MISSION_LITE_FEEDBACK_ENDPOINT;
 const app = await startMissionLite({
   workspace,
@@ -48,6 +40,7 @@ const app = await startMissionLite({
 });
 console.log(`Mission Lite ${app.version} running at ${app.origin}/focus`);
 console.log(`Workspace: ${workspace}`);
+console.log(`Optional diagnostics: ${feedbackEnabled ? "on" : "off"}`);
 
 if (!args.includes("--no-open") && process.env.MISSION_LITE_NO_OPEN !== "1") {
   const target = `${app.origin}/focus`;
